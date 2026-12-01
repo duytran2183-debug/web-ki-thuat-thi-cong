@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Web ôn tập lý thuyết và bài tập môn Kỹ thuật thi công 1 – HUCE">
+  <title>Ôn tập Kỹ thuật thi công 1</title>
+
+  <!-- Áp dụng theme trước khi vẽ trang để tránh nháy màu -->
+  <script>
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('kttc1.v1') || '{}').theme;
+        var theme = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="style.css">
+
+  <!--
+    Bộ hiển thị công thức (KaTeX, dự phòng MathJax).
+    Thứ tự thử: 1) thư mục lib/katex/ cạnh index.html (chạy offline hoàn toàn nếu nhóm tải KaTeX về)
+                2) CDN jsDelivr  3) CDN cdnjs  4) MathJax qua jsDelivr.
+    Nếu không có mạng và không có lib/, công thức hiển thị dạng mã TeX, các chức năng khác vẫn chạy bình thường.
+  -->
+  <script>
+    (function () {
+      var KATEX_SOURCES = [
+        { css: 'lib/katex/katex.min.css', js: 'lib/katex/katex.min.js', auto: 'lib/katex/contrib/auto-render.min.js' },
+        { css: 'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css', js: 'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js', auto: 'https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js' },
+        { css: 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css', js: 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js', auto: 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js' }
+      ];
+      var MATHJAX_SRC = 'https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js';
+
+      window.MATH_ENGINE = 'none';
+
+      function loadScript(src) {
+        return new Promise(function (resolve, reject) {
+          var s = document.createElement('script');
+          s.src = src;
+          s.async = false;
+          s.onload = resolve;
+          s.onerror = function () { s.remove(); reject(new Error('Không tải được ' + src)); };
+          document.head.appendChild(s);
+        });
+      }
+
+      function loadCss(href) {
+        var l = document.createElement('link');
+        l.rel = 'stylesheet';
+        l.href = href;
+        document.head.appendChild(l);
+        return l;
+      }
+
+      function announce(engine) {
+        window.MATH_ENGINE = engine;
+        document.dispatchEvent(new CustomEvent('math-ready', { detail: engine }));
+      }
+
+      function tryKatex(i) {
+        if (i >= KATEX_SOURCES.length) { return tryMathJax(); }
+        var src = KATEX_SOURCES[i];
+        var css = loadCss(src.css);
+        loadScript(src.js)
+          .then(function () { return loadScript(src.auto); })
+          .then(function () {
+            if (window.katex && window.renderMathInElement) { announce('katex'); }
+            else { throw new Error('KaTeX chưa sẵn sàng'); }
+          })
+          .catch(function () { css.remove(); tryKatex(i + 1); });
+      }
+
+      function tryMathJax() {
+        window.MathJax = {
+          tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+          options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'input'] },
+          startup: { typeset: false }
+        };
+        loadScript(MATHJAX_SRC)
+          .then(function () {
+            var wait = function () {
+              if (window.MathJax && window.MathJax.typesetPromise) { announce('mathjax'); }
+              else { setTimeout(wait, 100); }
+            };
+            wait();
+          })
+          .catch(function () { announce('none'); });
+      }
+
+      tryKatex(0);
+    })();
+  </script>
+</head>
+<body>
+  <header class="app-header">
+    <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Mở menu">☰</button>
+    <a class="brand" href="#/home" aria-label="Trang chủ">
+      <span class="brand-logo">KTTC</span>
+      <span class="brand-text">Ôn tập Kỹ thuật thi công 1<span class="brand-sub">Lý thuyết · Bài tập · Thi thử</span></span>
+    </a>
+    <form class="header-search" id="searchForm" role="search" autocomplete="off">
+      <span class="icon" aria-hidden="true">🔍</span>
+      <label class="sr-only" for="searchInput">Tìm kiếm</label>
+      <input id="searchInput" type="search" placeholder="Tìm từ khóa: độ tơi xốp, máy đào, ván khuôn...">
+    </form>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Đổi giao diện sáng/tối" title="Đổi giao diện sáng/tối">🌙</button>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar" aria-label="Điều hướng chính">
+      <div class="nav-group-title">Học tập</div>
+      <a class="nav-link" href="#/home" data-route="home"><span class="nav-ico">🏠</span>Trang chủ</a>
+      <a class="nav-link" href="#/theory" data-route="theory"><span class="nav-ico">📘</span>Lý thuyết</a>
+      <a class="nav-link" href="#/flashcards" data-route="flashcards"><span class="nav-ico">🃏</span>Flashcard</a>
+      <a class="nav-link" href="#/bookmarks" data-route="bookmarks"><span class="nav-ico">⭐</span>Đã đánh dấu<span class="nav-badge" id="bmCount"></span></a>
+
+      <div class="nav-group-title">Luyện tập</div>
+      <a class="nav-link" href="#/practice" data-route="practice"><span class="nav-ico">✍️</span>Bài tập &amp; trắc nghiệm</a>
+      <a class="nav-link" href="#/exam" data-route="exam"><span class="nav-ico">⏱️</span>Thi thử tổng hợp</a>
+      <a class="nav-link" href="#/stats" data-route="stats"><span class="nav-ico">📊</span>Thống kê tiến độ</a>
+
+      <div class="nav-group-title">Các chương</div>
+      <div id="chapterNav"></div>
+    </nav>
+    <div class="overlay" id="overlay"></div>
+
+    <main class="main" id="main" tabindex="-1">
+      <div class="container" id="app">
+        <div class="empty"><span class="big">⏳</span>Đang tải nội dung...</div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Dữ liệu tách riêng: khai báo biến toàn cục, nhúng bằng thẻ script để chạy được qua file:/// (không dùng fetch) -->
+  <script src="data/theory.js"></script>
+  <script src="data/exercises.js"></script>
+  <!-- Logic chính -->
+  <script src="app.js"></script>
+</body>
+</html>
